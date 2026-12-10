@@ -197,14 +197,25 @@ func (rt *roundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
 		return rt.makeHTTP3Request(req, conn)
 	}
 
-	// Use cached transport if available, otherwise create a new one
-	if _, ok := rt.cachedTransports[addr]; !ok {
+	// Use cached transport if available, otherwise create a new one. Map
+	// access is synchronized with dialTLS and CloseIdleConnections: concurrent
+	// requests otherwise race transport creation and can crash the Go runtime
+	// with concurrent map writes.
+	rt.Lock()
+	transport := rt.cachedTransports[addr]
+	rt.Unlock()
+	if transport == nil {
 		if err := rt.getTransport(req, addr); err != nil {
 			return nil, err
 		}
+		rt.Lock()
+		transport = rt.cachedTransports[addr]
+		rt.Unlock()
+	}
+	if transport == nil {
+		return nil, fmt.Errorf("no cached transport available for %s", addr)
 	}
 
-	transport := rt.cachedTransports[addr]
 	if _, isH2 := transport.(*http2.Transport); !isH2 && req.Header[http.PHeaderOrderKey] != nil {
 		// PHeaderOrderKey is an h2 pseudo-header ordering hint. fhttp's
 		// h1 writer only excludes it when HeaderOrderKey is also set, so
@@ -220,10 +231,25 @@ func (rt *roundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
 }
 
 func (rt *roundTripper) getTransport(req *http.Request, addr string) error {
+	// Use a per-address mutex to serialize transport creation. The cache map
+	// itself is protected by rt.Lock because dialTLS also writes it while
+	// holding that lock.
+	addressMutex := rt.getAddressMutex(addr)
+	addressMutex.Lock()
+	defer addressMutex.Unlock()
+
+	rt.Lock()
+	_, exists := rt.cachedTransports[addr]
+	rt.Unlock()
+	if exists {
+		// Another goroutine already created the transport.
+		return nil
+	}
+
 	switch strings.ToLower(req.URL.Scheme) {
 	case "http":
-		// Allow connection reuse with optimized connection pooling
-		rt.cachedTransports[addr] = &http.Transport{
+		// Allow connection reuse with optimized connection pooling.
+		transport := &http.Transport{
 			DialContext:           rt.dialer.DialContext,
 			MaxIdleConns:          100,
 			MaxConnsPerHost:       100,
@@ -233,21 +259,13 @@ func (rt *roundTripper) getTransport(req *http.Request, addr string) error {
 			TLSHandshakeTimeout:   10 * time.Second,
 			DisableKeepAlives:     rt.DisableKeepAlives,
 		}
+		rt.Lock()
+		rt.cachedTransports[addr] = transport
+		rt.Unlock()
 		return nil
 	case "https":
 	default:
 		return fmt.Errorf("invalid URL scheme: [%v]", req.URL.Scheme)
-	}
-
-	// Use per-address mutex to serialize transport creation and avoid races
-	addressMutex := rt.getAddressMutex(addr)
-	addressMutex.Lock()
-	defer addressMutex.Unlock()
-
-	// Double-check if transport was created while we were waiting for the lock
-	if _, exists := rt.cachedTransports[addr]; exists {
-		// Another goroutine already created the transport
-		return nil
 	}
 
 	// Establish TLS connection

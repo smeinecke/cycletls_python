@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cancellation or timeout.
 - Give Go ownership of notification descriptors and use event-loop pipe readers
   instead of blocking executor threads.
+- Synchronize cached Go transport access so concurrent requests cannot crash the
+  Go runtime with concurrent map writes.
 - Preserve shared-library debug symbols in release builds for crash investigation.
 - Include exactly one matching native shared library in each platform wheel and
   reject release archives without a loadable native library.

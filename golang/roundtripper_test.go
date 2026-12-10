@@ -1,8 +1,11 @@
 package main
 
 import (
+	nhttp "net/http"
+	"net/http/httptest"
 	"os"
 	"regexp"
+	"sync"
 	"testing"
 
 	http "github.com/Danny-Dasilva/fhttp"
@@ -144,6 +147,51 @@ func TestSourcePropagatesDisableKeepAlivesToAllFourTransports(t *testing.T) {
 	bound := regexp.MustCompile(`DisableKeepAlives:\s*rt\.DisableKeepAlives\b`)
 	if got := len(bound.FindAllString(src, -1)); got < 4 {
 		t.Errorf("expected at least 4 DisableKeepAlives: rt.DisableKeepAlives bindings (HTTP scheme + HTTP/1 + 2 retry paths); got %d", got)
+	}
+}
+
+// TestConcurrentHTTPRoundTripsSynchronizeTransportCache exercises concurrent
+// first-use transport creation through the public RoundTrip path. Before the
+// cache was synchronized, concurrent goroutines could write cachedTransports
+// simultaneously and crash the whole Go runtime with "concurrent map writes".
+func TestConcurrentHTTPRoundTripsSynchronizeTransportCache(t *testing.T) {
+	server := httptest.NewServer(nhttp.HandlerFunc(func(w nhttp.ResponseWriter, r *nhttp.Request) {
+		w.WriteHeader(nhttp.StatusOK)
+	}))
+	defer server.Close()
+
+	rt := newRoundTripper(Browser{}).(*roundTripper)
+	const workers = 8
+	const requestsPerWorker = 20
+
+	var wg sync.WaitGroup
+	errs := make(chan error, workers*requestsPerWorker)
+	for i := 0; i < workers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for j := 0; j < requestsPerWorker; j++ {
+				req, err := http.NewRequest("GET", server.URL, nil)
+				if err != nil {
+					errs <- err
+					continue
+				}
+				resp, err := rt.RoundTrip(req)
+				if err != nil {
+					errs <- err
+					continue
+				}
+				resp.Body.Close()
+			}
+		}()
+	}
+	wg.Wait()
+	close(errs)
+
+	for err := range errs {
+		if err != nil {
+			t.Fatalf("concurrent RoundTrip failed: %v", err)
+		}
 	}
 }
 
