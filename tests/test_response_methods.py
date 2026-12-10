@@ -51,7 +51,10 @@ class TestResponseJsonMethod:
         # Should raise a JSON decode error - accept various error message formats
         # orjson/ormsgpack uses "unexpected character" while json uses "JSONDecodeError"
         error_msg = str(exc_info.value).lower()
-        assert any(x in error_msg for x in ["json", "decode", "unexpected", "parse", "invalid"])
+        assert any(
+            x in error_msg
+            for x in ["json", "decode", "unexpected", "parse", "invalid", "expecting"]
+        )
 
     def test_should_be_callable_multiple_times(self, cycletls_client, httpbin_url, firefox_ja3):
         """Should be callable multiple times and return the same data."""
