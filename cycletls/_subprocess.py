@@ -199,7 +199,7 @@ class SubprocessBackend:
         try:
             return future.result(timeout=timeout)
         except concurrent.futures.TimeoutError as error:
-            raise Timeout(f"Request timed out after {timeout} seconds") from error
+            raise Timeout(f"Request timeout after {timeout} seconds") from error
         finally:
             self._discard(request_id)
 

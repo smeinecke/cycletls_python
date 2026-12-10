@@ -65,7 +65,7 @@ def test_abort_is_an_exception_and_next_call_restarts(backend):
 
 
 def test_sync_timeout_discards_late_response(backend):
-    with pytest.raises(Timeout):
+    with pytest.raises(Timeout, match="timeout"):
         backend.send_request({"delay": 0.3, "options": {"timeout": 0.02}})
     assert backend.send_request({"next": True}) == {"next": True}
 

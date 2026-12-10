@@ -35,6 +35,7 @@ def notify_lib(monkeypatch):
     return lib
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="event-loop pipe readers are POSIX-only")
 @pytest.mark.asyncio
 async def test_notification_timeout_does_not_start_executor_reader(notify_lib, monkeypatch):
     loop = asyncio.get_running_loop()
@@ -47,6 +48,7 @@ async def test_notification_timeout_does_not_start_executor_reader(notify_lib, m
         os.fstat(notify_lib.write_fd)
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="event-loop pipe readers are POSIX-only")
 @pytest.mark.asyncio
 async def test_notification_cancellation_releases_handle(notify_lib):
     task = asyncio.create_task(_ffi.send_request_async_callback({"options": {}}, 10))
@@ -110,6 +112,7 @@ def test_invalid_backend_fails_before_loading_go(monkeypatch):
         _ffi.send_request({})
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="event-loop pipe readers are POSIX-only")
 @pytest.mark.asyncio
 async def test_notification_success_preserves_binary_response(notify_lib):
     payload = {"Status": 200, "Body": b"\x00\xff"}
