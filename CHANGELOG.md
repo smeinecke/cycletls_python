@@ -7,9 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.14] - 2026-12-10
+
 ### Added
-- Opt-in `CYCLETLS_BACKEND=subprocess` for isolated sync, async and batch HTTP
-  requests, with `CycleTLSWorkerDied` and worker restart after a crash.
+- Opt-in `CYCLETLS_BACKEND=subprocess` for isolated synchronous, asynchronous
+  and batch HTTP requests. A worker crash raises `CycleTLSWorkerDied` and later
+  requests start a fresh worker; WebSocket and SSE remain in-process.
 
 ### Fixed
 - Recover Go request panics at the FFI boundary and release async handles on
@@ -24,21 +27,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reject release archives without a loadable native library.
 - Limit source distributions to package/build sources and native artifacts so
   downloaded toolchains and local scratch files cannot inflate release archives.
-- Restored Python 3.9 and 3.10 support in package metadata, dependency locking,
+- Restore Python 3.9 and 3.10 support in package metadata, dependency locking,
   and CI test matrices. The uv lockfile now uses per-Python resolutions so newer
   Python versions can use current dependency releases while Python 3.9/3.10 use
   the newest compatible releases.
 
 ### Changed
-- Removed `pre-commit` from the installable `dev` extra so the locked development
+- Remove `pre-commit` from the installable `dev` extra so the locked development
   environment no longer pulls in its vulnerable `filelock` dependency chain. Run
   it as a standalone tool instead (for example with `uvx pre-commit`).
-- Kept the Python 3.9/3.10 support boundary limited to the runtime and testable
+- Keep the Python 3.9/3.10 support boundary limited to the runtime and testable
   package functionality. On Python 3.9, JSON serialization uses the existing
   standard-library fallback because fixed `orjson` releases require Python 3.10+.
   Optional documentation dependencies now require Python 3.11.5+ and comparative
   benchmark dependencies require Python 3.11+, because upstream does not publish
   fully patched releases for older Python versions in those dependency chains.
+- Update the Go backend dependency line to `github.com/quic-go/quic-go` 0.66.0,
+  `golang.org/x/net` 0.63.0, and `github.com/andybalholm/brotli` 1.3.0. The
+  benchmark module now uses `github.com/valyala/fasthttp` 1.81.0.
 
 ## [0.0.13] - 2026-10-26
 
