@@ -290,22 +290,11 @@ func getOrCreateClient(browser Browser, timeout int, disableRedirect bool, userA
 	// Get the appropriate shard for this client key
 	shard := globalPool.getShard(clientKey)
 
-	// Try to get existing client from shard
-	shard.mu.RLock()
-	if entry, exists := shard.clients[clientKey]; exists {
-		// Update last used time
-		entry.LastUsed = time.Now()
-		client := entry.Client
-		shard.mu.RUnlock()
-		return client, nil
-	}
-	shard.mu.RUnlock()
-
-	// Create new client if not found in shard
+	// Serialize cache hits as well as creation. LastUsed is mutable metadata,
+	// so updating it while holding only RLock races with other cache hits.
 	shard.mu.Lock()
 	defer shard.mu.Unlock()
 
-	// Double-check in case another goroutine created it while we were waiting for the write lock
 	if entry, exists := shard.clients[clientKey]; exists {
 		entry.LastUsed = time.Now()
 		return entry.Client, nil
