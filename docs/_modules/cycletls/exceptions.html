@@ -289,6 +289,13 @@
 
 
 
+<span class="k">class</span><span class="w"> </span><span class="nc">CycleTLSWorkerDied</span><span class="p">(</span><span class="n">RequestException</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The isolated CycleTLS worker exited before returning a response.</span>
+
+<span class="sd">    The failed request is not retried. The next request starts a fresh worker.</span>
+<span class="sd">    """</span>
+
+
 <div class="viewcode-block" id="HTTPError">
 <a class="viewcode-back" href="../../reference.html#cycletls.HTTPError">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">HTTPError</span><span class="p">(</span><span class="n">RequestException</span><span class="p">):</span>

@@ -823,6 +823,8 @@
 
         <span class="k">try</span><span class="p">:</span>
             <span class="n">response_data</span> <span class="o">=</span> <span class="n">ffi_send_request</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">CycleTLSError</span><span class="p">:</span>
+            <span class="k">raise</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># pragma: no cover - unexpected backend failure</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Request to </span><span class="si">{</span><span class="n">url</span><span class="si">}</span><span class="s2"> failed: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
             <span class="k">raise</span> <span class="n">CycleTLSError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Failed to execute CycleTLS request: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
@@ -1024,6 +1026,8 @@
 
         <span class="k">try</span><span class="p">:</span>
             <span class="n">response_data_list</span> <span class="o">=</span> <span class="n">ffi_send_batch_request</span><span class="p">(</span><span class="n">payloads</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">CycleTLSError</span><span class="p">:</span>
+            <span class="k">raise</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># pragma: no cover - unexpected backend failure</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Batch request failed: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
             <span class="k">raise</span> <span class="n">CycleTLSError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Failed to execute batch request: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
@@ -1184,6 +1188,8 @@
                     <span class="n">response_data</span> <span class="o">=</span> <span class="k">await</span> <span class="n">ffi_send_request_async</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="n">poll_interval</span><span class="p">,</span> <span class="n">timeout</span><span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">response_data</span> <span class="o">=</span> <span class="k">await</span> <span class="n">ffi_send_request_async</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="n">poll_interval</span><span class="p">,</span> <span class="n">timeout</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">CycleTLSError</span><span class="p">:</span>
+            <span class="k">raise</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># pragma: no cover - unexpected backend failure</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Async request to </span><span class="si">{</span><span class="n">url</span><span class="si">}</span><span class="s2"> failed: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
             <span class="k">raise</span> <span class="n">CycleTLSError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Failed to execute async CycleTLS request: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
@@ -1368,6 +1374,8 @@
 
         <span class="k">try</span><span class="p">:</span>
             <span class="n">response_data_list</span> <span class="o">=</span> <span class="k">await</span> <span class="n">ffi_send_requests_batch</span><span class="p">(</span><span class="n">payloads</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">CycleTLSError</span><span class="p">:</span>
+            <span class="k">raise</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># pragma: no cover - unexpected backend failure</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Async batch request failed: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
             <span class="k">raise</span> <span class="n">CycleTLSError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Failed to execute async batch request: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
