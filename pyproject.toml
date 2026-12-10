@@ -16,6 +16,8 @@ classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -35,7 +37,7 @@ keywords = [
     # Ecosystem compatibility
     "requests", "akamai-fingerprint", "cloudflare-bypass",
 ]
-requires-python = ">=3.11"
+requires-python = ">=3.9"
 dependencies = [
     "cffi>=1.15.0",
     "orjson>=3.9.0",
@@ -53,7 +55,6 @@ dev = [
     "ruff>=0.8.0",
     "pyright>=1.1.390",
     "build>=1.0.0",
-    "pre-commit>=4.0.0",
     "brotli>=1.0.0",
 ]
 docs = [
