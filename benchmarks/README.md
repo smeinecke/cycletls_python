@@ -13,6 +13,10 @@ Comprehensive benchmarking suite for comparing HTTP client libraries, with a foc
 
 ## Installation
 
+The benchmark extra requires Python 3.11+. The core CycleTLS package supports
+Python 3.9+, but the comparative benchmark dependencies are only supported on
+newer Python versions.
+
 Install the benchmark dependencies:
 
 ```bash

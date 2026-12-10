@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Restored Python 3.9 and 3.10 support in package metadata, dependency locking,
+  and CI test matrices. The uv lockfile now uses per-Python resolutions so newer
+  Python versions can use current dependency releases while Python 3.9/3.10 use
+  the newest compatible releases.
+
+### Changed
+- Removed `pre-commit` from the installable `dev` extra so the locked development
+  environment no longer pulls in its vulnerable `filelock` dependency chain. Run
+  it as a standalone tool instead (for example with `uvx pre-commit`).
+- Kept the Python 3.9/3.10 support boundary limited to the runtime and testable
+  package functionality. On Python 3.9, JSON serialization uses the existing
+  standard-library fallback because fixed `orjson` releases require Python 3.10+.
+  Optional documentation dependencies now require Python 3.11.5+ and comparative
+  benchmark dependencies require Python 3.11+, because upstream does not publish
+  fully patched releases for older Python versions in those dependency chains.
+
 ## [0.0.13] - 2026-10-26
 
 ### Added
