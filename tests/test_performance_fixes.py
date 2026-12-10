@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import sys
 
 import pytest
 
@@ -152,49 +153,52 @@ class TestRequestToDict:
 
 
 class TestJsonBodySerialization:
-    """Test that JSON body serialization produces correct output via _json_dumps."""
+    """Test JSON body serialization with orjson or the stdlib fallback."""
 
-    def test_orjson_dumps_available(self):
+    @staticmethod
+    def _dumps(data):
+        import json
+
         from cycletls.api import _json_dumps
 
-        # orjson should be available (it's a dependency)
-        assert _json_dumps is not None
+        if _json_dumps is not None:
+            return _json_dumps(data).decode("utf-8")
+        return json.dumps(data)
+
+    def test_orjson_availability_matches_python_support(self):
+        from cycletls.api import _json_dumps
+
+        if sys.version_info >= (3, 10):
+            assert _json_dumps is not None
+        else:
+            assert _json_dumps is None
 
     def test_json_data_serialization(self):
-        from cycletls.api import _json_dumps
-
         import json
 
         data = {"key": "value", "number": 42}
-        result = _json_dumps(data).decode("utf-8")
-        parsed = json.loads(result)
+        parsed = json.loads(self._dumps(data))
         assert parsed == data
 
     def test_json_data_with_nested_objects(self):
-        from cycletls.api import _json_dumps
-
         import json
 
         data = {"nested": {"a": 1}, "list": [1, 2, 3]}
-        result = _json_dumps(data).decode("utf-8")
-        parsed = json.loads(result)
+        parsed = json.loads(self._dumps(data))
         assert parsed == data
 
     def test_json_data_with_special_characters(self):
-        from cycletls.api import _json_dumps
-
         import json
 
         data = {"text": 'hello "world"', "unicode": "\u00e9"}
-        result = _json_dumps(data).decode("utf-8")
-        parsed = json.loads(result)
+        parsed = json.loads(self._dumps(data))
         assert parsed == data
 
     def test_batch_payload_json_serialization(self):
-        """Test that _build_batch_payload uses orjson for json_data."""
-        from cycletls.api import CycleTLS as _CycleTLS
-
+        """Test that _build_batch_payload serializes json_data."""
         import json
+
+        from cycletls.api import CycleTLS as _CycleTLS
 
         client = _CycleTLS()
         payload = client._build_batch_payload(

@@ -1854,7 +1854,7 @@ python benchmarks/benchmark_python.py --url https://httpbin.org/get -r 1000 --as
 Compare CycleTLS against other popular HTTP libraries:
 
 ```bash
-# Install benchmark dependencies
+# Install benchmark dependencies (requires Python 3.11+)
 uv sync --extra benchmark
 
 # Sync comparison (cycletls, requests, httpx, urllib3)
@@ -1993,6 +1993,7 @@ cd cycletls_python
 # Install dependencies
 uv sync                    # Install base dependencies
 uv sync --all-extras       # Install with dev/docs/benchmark dependencies
+                           # (docs/benchmark extras require newer Python versions)
 
 # Build Go binaries
 ./scripts/build.sh
