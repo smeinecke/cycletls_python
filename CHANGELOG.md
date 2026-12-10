@@ -7,7 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Opt-in `CYCLETLS_BACKEND=subprocess` for isolated sync, async and batch HTTP
+  requests, with `CycleTLSWorkerDied` and worker restart after a crash.
+
 ### Fixed
+- Recover Go request panics at the FFI boundary and release async handles on
+  cancellation or timeout.
+- Give Go ownership of notification descriptors and use event-loop pipe readers
+  instead of blocking executor threads.
+- Preserve shared-library debug symbols in release builds for crash investigation.
 - Restored Python 3.9 and 3.10 support in package metadata, dependency locking,
   and CI test matrices. The uv lockfile now uses per-Python resolutions so newer
   Python versions can use current dependency releases while Python 3.9/3.10 use

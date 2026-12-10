@@ -56,7 +56,7 @@ jobs:
           cd golang
           mkdir -p ../cycletls/dist
           ARCH=$(go env GOARCH | sed 's/amd64/x64/')
-          go build -buildmode=c-shared -ldflags="-s -w" -o "../cycletls/dist/libcycletls-linux-${ARCH}.so" .
+          go build -buildmode=c-shared -o "../cycletls/dist/libcycletls-linux-${ARCH}.so" .
           ls -lh ../cycletls/dist/
 
       - name: Build Go shared library (macOS)
@@ -65,7 +65,7 @@ jobs:
           cd golang
           mkdir -p ../cycletls/dist
           ARCH=$(go env GOARCH | sed 's/amd64/x64/')
-          go build -buildmode=c-shared -ldflags="-s -w" -o "../cycletls/dist/libcycletls-darwin-${ARCH}.dylib" .
+          go build -buildmode=c-shared -o "../cycletls/dist/libcycletls-darwin-${ARCH}.dylib" .
           ls -lh ../cycletls/dist/
 
       - name: Build Go shared library (Windows)
@@ -74,7 +74,7 @@ jobs:
           cd golang
           New-Item -ItemType Directory -Force -Path ../cycletls/dist
           $ARCH = (go env GOARCH) -replace "amd64", "x64"
-          go build -buildmode=c-shared -ldflags="-s -w" -o ("../cycletls/dist/cycletls-win-" + $ARCH + ".dll") .
+          go build -buildmode=c-shared -o ("../cycletls/dist/cycletls-win-" + $ARCH + ".dll") .
           Get-ChildItem ../cycletls/dist/
         shell: pwsh
 
