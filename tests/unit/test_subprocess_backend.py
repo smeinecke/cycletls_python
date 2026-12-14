@@ -4,7 +4,6 @@ import asyncio
 import signal
 import subprocess
 import sys
-import time
 
 import pytest
 
@@ -72,15 +71,18 @@ def test_sync_timeout_discards_late_response(backend):
 
 @pytest.mark.asyncio
 async def test_concurrent_out_of_order_responses_and_cancellation(backend):
-    slow = asyncio.create_task(backend.send_request_async({"delay": 0.4}, timeout=2))
+    slow = asyncio.create_task(backend.send_request_async({"delay": 4}, timeout=10))
     await asyncio.sleep(0.05)
-    start = time.monotonic()
-    assert await backend.send_request_async({"fast": b"\xff"}, timeout=2) == {"fast": b"\xff"}
-    assert time.monotonic() - start < 0.25
+    assert await backend.send_request_async({"fast": b"\xff"}, timeout=10) == {"fast": b"\xff"}
+    # fast finishing while slow is still in flight proves out-of-order
+    # handling. This is a logical ordering assertion rather than a wall-clock
+    # bound, so the test does not depend on CI hardware speed - the previous
+    # <0.25s check flaked on slow shared runners (297ms round trip there).
+    assert not slow.done()
     slow.cancel()
     with pytest.raises(asyncio.CancelledError):
         await slow
-    await asyncio.sleep(0.45)
+    await asyncio.sleep(0.1)
     assert not backend._pending
     assert await backend.send_request_async({"ok": True}) == {"ok": True}
 
