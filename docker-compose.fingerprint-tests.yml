@@ -10,7 +10,11 @@ services:
     networks:
       - fingerprint-net
     ports:
-      - "443:443"
+      # Loopback-only publish: some GitHub-hosted runners hold 127.0.0.2:443
+      # with an outbound-proxy (actions/runner-images#15496), so a wildcard
+      # 0.0.0.0:443 bind fails intermittently. Consumers reach the service via
+      # loopback (or the internal bridge network) only.
+      - "127.0.0.1:443:443"
       - "443:443/udp"
       - "80:80"
     cap_add:
