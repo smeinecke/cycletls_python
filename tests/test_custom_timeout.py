@@ -116,10 +116,13 @@ class TestVeryShortTimeouts:
 
     def test_100ms_timeout(self, cycletls_client, chrome_ja3):
         """Test 100ms (0.1 second) timeout - extremely short."""
-        # 100ms timeout should fail for any delay endpoint
+        # 100ms timeout should fail for any delay endpoint.
+        # Sub-second timeouts are rounded up to 1s on the wire (Go expects int
+        # seconds), so the delay must exceed 1s - /delay/1 would race the
+        # rounded-up deadline and flake.
         with pytest.raises(Exception) as exc_info:
             cycletls_client.get(
-                f"{_HTTPBIN_URL}/delay/1",
+                f"{_HTTPBIN_URL}/delay/2",
                 ja3=chrome_ja3,
                 timeout=0.1
             )
@@ -159,10 +162,13 @@ class TestVeryShortTimeouts:
             # Acceptable to fail with very short timeout
             pass
 
-        # Test with 1 second delay - should definitely fail
+        # Test with 2 second delay - should definitely fail.
+        # Sub-second timeouts are rounded up to 1s on the wire (Go expects int
+        # seconds), so the delay must exceed 1s - /delay/1 would race the
+        # rounded-up deadline and flake.
         with pytest.raises(Exception) as exc_info:
             cycletls_client.get(
-                f"{_HTTPBIN_URL}/delay/1",
+                f"{_HTTPBIN_URL}/delay/2",
                 ja3=chrome_ja3,
                 timeout=0.5
             )
