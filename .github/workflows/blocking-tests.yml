@@ -73,6 +73,15 @@ jobs:
       - name: Build and start tlsfingerprint.com server
         working-directory: .tlsfingerprint-server
         run: |
+          # Some GitHub-hosted runners run an outbound-proxy listener on
+          # 127.0.0.2:443 (actions/runner-images#15496), which makes a wildcard
+          # 0.0.0.0:443 bind fail with "address already in use" depending on
+          # which runner the job lands on. Publish on loopback instead - the
+          # tests only ever talk to https://localhost.
+          sed -i 's#"443:443"#"127.0.0.1:443:443"#' docker-compose.yml
+          grep -q '127.0.0.1:443:443' docker-compose.yml \
+            && echo "Patched 443 publish to loopback." \
+            || echo "::warning::compose patch for loopback 443 did not apply"
           docker compose up -d --build
           echo "Waiting for tlsfingerprint.com server to become ready..."
           if ! timeout 90 bash -c 'until curl -sk --max-time 3 https://localhost/api/clean -o /dev/null; do sleep 2; done'; then
